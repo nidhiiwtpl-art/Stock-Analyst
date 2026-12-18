@@ -1,3 +1,5 @@
+// /api/stocks?name = ABC 
+
 import { getindianapi } from "@/lib/indianapi";
 import { NextResponse } from "next/server";
 

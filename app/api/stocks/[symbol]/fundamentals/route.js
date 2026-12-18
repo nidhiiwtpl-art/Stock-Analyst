@@ -1,5 +1,9 @@
 //GET /historical_stats?stock_name=TATAMOTORS&stats=quarter_results
 
+
+///historical_stats — Historical financial performance
+// Core endpoint
+
 import { getindianapi } from "@/lib/indianapi";
 import { NextResponse } from "next/server";
 
@@ -25,7 +29,7 @@ export async function GET(req, context) {
 
     if (!allowedStats.includes(stats)) {
       return NextResponse.json(
-        { error: "Stat parameter provided in the query is not valid!" },
+        { error: `Stat parameter provided in the query is not valid, please choose from : ${allowedStats}` },
         { status: 400 },
       );
     }
