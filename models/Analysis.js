@@ -4,30 +4,78 @@ const analysisSchema = new mongoose.Schema(
   {
     symbol: {
       type: String,
+      required: true,
       uppercase: true,
       trim: true,
+      unique: true,
     },
-    price: Number,
+
+    price: { type: Number, required: true },
+
+    // Results received from indicators.js
     indicators: {
-      sma20: Number,
-      sma50: Number,
-      rsi: Number,
-      atr: Number,
+      movingAverages: {
+        sma20: Number,
+        sma50: Number,
+        sma200: Number,
+        ema12: Number,
+        ema26: Number,
+      },
+
+      momentum: {
+        rsi14: Number,
+        macd: {
+          line: Number,
+          signal: Number,
+          histogram: Number,
+        },
+      },
+
+      volatility: {
+        bollingerBands: {
+          upper: Number,
+          middle: Number,
+          lower: Number,
+          pb: Number,
+          bandwidth: Number,
+        },
+        atr14: Number,
+        dailyVolatility: Number,
+        annualizedVolatility: Number,
+      },
+
+      returns: {
+        oneMonth: Number,
+        threeMonths: Number,
+        sixMonths: Number,
+        oneYear: Number,
+      },
     },
-    score: Number,
+
+    // Results received from analysisEngine.js
+    score: {
+      type: Number,
+      required: true,
+    },
+
     scorebreakdown: {
       priceabovesma20: Number,
       sma20abovesma50: Number,
       rsiMomentum: Number,
     },
+
     signal: {
       type: String,
       enum: ["BUY WATCH", "HOLD/WAIT", "AVOID/REVIEW"],
+      required: true,
     },
+
     entryPrice: Number,
     stopLoss: Number,
     targetPrice: Number,
+
     reasons: [String],
+
     analysedAt: {
       type: Date,
       default: Date.now,
