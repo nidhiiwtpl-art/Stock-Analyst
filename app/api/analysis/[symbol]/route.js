@@ -66,10 +66,18 @@ export async function GET(req, context) {
     }
 
     const isValidDate = (date) => {
-      !date ||
-        (/^\d{4}-\d{2}-\d{2}$/.test(date) &&
-          !Number.isNaN(date) &&
-          new Date(date).toISOString().slice(0, 10) === date);
+      if (!date) return false;
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        return false;
+      }
+
+      const parsedDate = new Date(`${date}T00:00:00.000Z`);
+
+      return (
+        !Number.isNaN(parsedDate.getTime()) &&
+        parsedDate.toISOString().slice(0, 10) === date
+      );
     };
 
     if (searchParams.get("from") || searchParams.get("to")) {
@@ -137,7 +145,7 @@ export async function GET(req, context) {
         },
       },
       {
-        returnAfter: true,
+        returnDocument: "after",
         upsert: true,
         runValidators: true,
         setDefaultsOnInsert: true,

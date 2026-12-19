@@ -1,22 +1,31 @@
 //GET /historical_stats?stock_name=TATAMOTORS&stats=quarter_results
 
-
 ///historical_stats — Historical financial performance
 // Core endpoint
+
 
 import { getindianapi } from "@/lib/indianapi";
 import { NextResponse } from "next/server";
 
-///api/stocks/[symbol]/fundamentals?stock_name=XYZ&stats=ABC
-
 export async function GET(req, context) {
   try {
-    let { symbol } = await context.params;
-    let stock_name = String(symbol).trim().toUpperCase();
+    const { symbol } = await context.params;
+
+    const stock_name = String(symbol).trim().toUpperCase();
+
+    if (!stock_name) {
+      return NextResponse.json(
+        { error: "Stock symbol is required" },
+        { status: 400 }
+      );
+    }
+
     console.log(`stock_name: ${stock_name}`);
 
     const { searchParams } = new URL(req.url);
-    const stats = String(searchParams.get("stats")).trim();
+
+    const stats = searchParams.get("stats")?.trim();
+
     const allowedStats = [
       "quarter_results",
       "yoy_results",
@@ -27,20 +36,37 @@ export async function GET(req, context) {
       "shareholding_pattern_yearly",
     ];
 
-    if (!allowedStats.includes(stats)) {
+    if (!stats || !allowedStats.includes(stats)) {
       return NextResponse.json(
-        { error: `Stat parameter provided in the query is not valid, please choose from : ${allowedStats}` },
-        { status: 400 },
+        {
+          error: `Invalid stats parameter. Choose from: ${allowedStats.join(", ")}`,
+        },
+        { status: 400 }
       );
     }
 
-    const data = await getindianapi("/historical_stats", { stock_name, stats });
-    console.log(`getindianapi data: ${data}`);
+    // Fetch the requested fundamental category.
+    const data = await getindianapi("/historical_stats", {
+      stock_name,
+      stats,
+    });
 
-    return NextResponse.json(data);
+    if (!data || typeof data !== "object" || Array.isArray(data)) {
+      throw new Error("Invalid fundamental data received from API");
+    }
+
+    return NextResponse.json({
+      symbol: stock_name,
+      stats,
+      data,
+    });
+
   } catch (error) {
-    console.log(`Fundamental API error: ${error.message}`);
+    console.error(`Fundamental API error: ${error.message}`);
 
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return NextResponse.json(
+      { error: error.message },
+      { status: 500 }
+    );
   }
 }

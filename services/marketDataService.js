@@ -2,10 +2,9 @@ import { getStockOHLCV } from "@/services/ohlcvService";
 import { calculateIndicators } from "@/engine/indicators";
 import { analyzeStock } from "@/engine/analysisEngine";
 
-import {
-  validateOHLCV,
-  validateIndicators,
-} from "@/engine/validationEngine";
+import { validateOHLCV, validateIndicators } from "@/engine/validationEngine";
+import { getStockFundamentals } from "./fundamentalDataService";
+import { analyzeFundamentals } from "@/engine/fundamentalAnalysisEngine";
 
 export const getStockAnalysisData = async ({
   symbol,
@@ -14,7 +13,7 @@ export const getStockAnalysisData = async ({
   to,
 }) => {
   console.log(
-    `getStockAnalysisData arguments: ${symbol}, ${exchange}, ${from}, ${to}`
+    `getStockAnalysisData arguments: ${symbol}, ${exchange}, ${from}, ${to}`,
   );
 
   // 1. Fetch OHLCV data
@@ -32,9 +31,20 @@ export const getStockAnalysisData = async ({
 
   if (!ohlcvValidation.isValid) {
     throw new Error(
-      `OHLCV validation failed: ${ohlcvValidation.errors.join(", ")}`
+      `OHLCV validation failed: ${ohlcvValidation.errors.join(", ")}`,
     );
   }
+
+  // 5. Fetch fundamental data
+  const fundamentals = await getStockFundamentals({
+    symbol,
+  });
+
+  console.log("FUNDAMENTAL DATA:", fundamentals);
+
+  const fundamentalAnalysis = analyzeFundamentals(fundamentals);
+
+  console.log("FUNDAMENTAL ANALYSIS:", fundamentalAnalysis);
 
   // 3. Use the validated chronological candles
   const validCandles = candles;
@@ -60,14 +70,14 @@ export const getStockAnalysisData = async ({
   // 6. Validate calculated indicators
   const indicatorValidation = validateIndicators(
     indicators,
-    validCandles.length
+    validCandles.length,
   );
 
   console.log("INDICATOR VALIDATION:", indicatorValidation);
 
   if (!indicatorValidation.isValid) {
     throw new Error(
-      `Indicator validation failed: ${indicatorValidation.errors.join(", ")}`
+      `Indicator validation failed: ${indicatorValidation.errors.join(", ")}`,
     );
   }
 
@@ -91,6 +101,8 @@ export const getStockAnalysisData = async ({
     score: analysis.score,
     scorebreakdown: analysis.scorebreakdown,
     signal: analysis.signal,
+    fundamentals,
+    fundamentalAnalysis,
 
     entryPrice: analysis.entryPrice,
     stopLoss: analysis.stopLoss,

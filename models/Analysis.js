@@ -61,9 +61,21 @@ const analysisSchema = new mongoose.Schema(
     scorebreakdown: {
       priceabovesma20: Number,
       sma20abovesma50: Number,
+      priceabovesma200: Number,
       rsiMomentum: Number,
+      macdMomentum: Number,
     },
 
+    scoreCoverage: Number,
+    normalizedScore: Number,
+    availableFactors: Number,
+    
+    // Results received from fundamentalAnalysisEngine.js
+    fundamentalAnalysis: {
+      type: mongoose.Schema.Types.Mixed,
+      default: null,
+    },
+    
     signal: {
       type: String,
       enum: ["BUY WATCH", "HOLD/WAIT", "AVOID/REVIEW"],
